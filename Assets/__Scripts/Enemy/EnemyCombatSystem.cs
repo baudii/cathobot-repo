@@ -22,7 +22,7 @@ public abstract class EnemyCombatSystem : MonoBehaviour
 
     protected EnemyAI AI;
 
-    protected TopDownMovement playerMovement;
+    protected Player playerMovement;
 
     bool hasPreparationStarted;
     protected bool hasPreparationFinished;
@@ -55,7 +55,7 @@ public abstract class EnemyCombatSystem : MonoBehaviour
 
         attackingStateTC = new TimeCondition(attackingStateTime);
 
-        playerMovement = AI.target.GetComponent<TopDownMovement>();
+        playerMovement = AI.target.GetComponent<Player>();
     }
 
     TimeCondition attackingStateTC;

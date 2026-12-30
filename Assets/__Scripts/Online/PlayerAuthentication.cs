@@ -28,7 +28,7 @@ public class PlayerAuthentication
             }
             else
             {
-                Debug.LogError("Initialization failed: " + response.Error);
+                Debug.LogError("Initialization failed: " + response.errorData.message);
                 callback?.Invoke();
             }
         });

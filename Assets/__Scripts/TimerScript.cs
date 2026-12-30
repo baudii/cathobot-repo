@@ -3,7 +3,7 @@ using System;
 using TMPro;
 using System.Text;
 
-public class TimerScript : MonoBehaviour
+public class TimerScript : MonoBehaviour, ILevelStartHandler
 {
     [SerializeField] TextMeshProUGUI timerText;
     float currentSeconds;
@@ -16,7 +16,6 @@ public class TimerScript : MonoBehaviour
     {
         isStopped = true;
         sb = new StringBuilder();
-        SafeZone.OnSafeZoneExit.AddListener(StartTimer);
 
         currentSeconds = 0;
         timerText.text = "00:00:000";
@@ -56,7 +55,7 @@ public class TimerScript : MonoBehaviour
         return (currentSeconds, timerText.text);
     }
 
-    void StartTimer()
+    public void OnLevelStarted()
     {
         isStopped = false;
     }

@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System;
 using System.Linq;
 using System.Collections.Generic;
 
-public class AIManager : MonoBehaviour
+public class AIManager : MonoBehaviour, ILevelStartHandler
 {
     public const string TAG = "AIManager";
     public Health target;
@@ -11,29 +12,53 @@ public class AIManager : MonoBehaviour
 
     public bool canFollowPlayer = false;
 
+    [SerializeField, Tooltip("Direct children of this transform are enemies. Defaults to this object.")]
+    Transform enemiesRoot;
     [SerializeField] bool debugDisableEnemies;
 
-    void Start()
-    {
-        SafeZone.OnSafeZoneExit.AddListener(EnablePlayerFollow);
+    Transform EnemiesRoot => enemiesRoot != null ? enemiesRoot : transform;
+    public int EnemyCount => EnemiesRoot.childCount;
 
-        if (debugDisableEnemies)
+    void Awake()
+    {
+        foreach (Transform child in EnemiesRoot)
         {
-            for (int i = 0; i < transform.childCount; i++)
-            {
-                transform.GetChild(i).gameObject.SetActive(false);
-            }
+            if (child.TryGetComponent(out EnemyAI enemy))
+                enemy.aiManager = this;
         }
     }
 
-    void EnablePlayerFollow()
+    void Start()
+    {
+        if (debugDisableEnemies)
+        {
+            foreach (Transform child in EnemiesRoot)
+                child.gameObject.SetActive(false);
+        }
+    }
+
+    public static AIManager FindInScene(Scene scene, Transform enemiesRoot = null)
+    {
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            foreach (var manager in root.GetComponentsInChildren<AIManager>())
+            {
+                if (enemiesRoot == null || manager.EnemiesRoot == enemiesRoot)
+                    return manager;
+            }
+        }
+
+        return null;
+    }
+
+    public void OnLevelStarted()
     {
         canFollowPlayer = true;
     }
 
     public Transform FindPlayer()
     {
-        var player = GameObject.FindWithTag(TopDownMovement.PLAYERTAG);
+        var player = GameObject.FindWithTag(Player.PLAYERTAG);
 
         if (player != null)
             if (player.TryGetComponent(out target))
@@ -44,7 +69,7 @@ public class AIManager : MonoBehaviour
 
     public List<Health> GetClosestEnemies(int count)
     {
-        return transform.Cast<Transform>()
+        return EnemiesRoot.Cast<Transform>()
             .Select(t => t.GetComponent<EnemyAI>())
             .OrderBy(ai => ai.GetRunningDistance())
             .Take(count)
@@ -65,7 +90,7 @@ public class AIManager : MonoBehaviour
     public void MakeInvulnirable(int count, float time)
     {
         int ind = 0;
-        foreach(Transform t in transform)
+        foreach(Transform t in EnemiesRoot)
         {
             if (ind > count)
                 break;

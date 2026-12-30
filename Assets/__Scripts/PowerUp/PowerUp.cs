@@ -35,7 +35,7 @@ public class PowerUp : MonoBehaviour
     //player components
     [Header("Player Components")]
     [SerializeField] EquipmentSystem es;
-    [SerializeField] TopDownMovement movement;
+    [SerializeField] Player movement;
     [SerializeField] Hitbox hitbox;
     [SerializeField] Health playerHealth;
 
@@ -48,11 +48,7 @@ public class PowerUp : MonoBehaviour
 
     void Start()
     {
-        var enemyManagerGO = GameObject.FindWithTag(AIManager.TAG);
-        if (enemyManagerGO != null)
-        {
-            aiManager = enemyManagerGO.GetComponent<AIManager>();
-        }
+        aiManager = AIManager.FindInScene(gameObject.scene);
     }
 
     public BuffInfo ChoosePowerUp(bool isBuff)

@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
-using Newtonsoft.Json;
 
 public static class Serializer
 {
@@ -37,14 +36,14 @@ public static class Serializer
         }
 
         Debug.Log("File doesn't exist at :" + savePath + fileName);
-        toLoad = default(T);
+        toLoad = default;
         return false;
     }
 
     public static string SerializeToString<T>(T obj)
     {
-        return JsonConvert.SerializeObject(obj);
-    }
+        return JsonUtility.ToJson(obj);
+	}
 
     public static bool TryDeserializeString<T>(string str, out T result)
     {
@@ -54,10 +53,9 @@ public static class Serializer
             return false;
         }
 
-        var obj = JsonConvert.DeserializeObject(str, typeof(T));
         try
         {
-            result = (T)obj;
+            result = (T)JsonUtility.FromJson(str, typeof(T));
             return true;
         }
         catch (Exception e)

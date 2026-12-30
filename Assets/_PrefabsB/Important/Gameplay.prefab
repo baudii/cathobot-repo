@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1475290078102681346}
+  - component: {fileID: 8840237973927240148}
+  - component: {fileID: 6805865853341036070}
   m_Layer: 0
   m_Name: Gameplay
   m_TagString: Untagged
@@ -35,6 +37,33 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8840237973927240148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 947739129460774369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e10f614aee3c232428f077cfb57a2b28, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LevelController
+  onLevelStarted:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &6805865853341036070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 947739129460774369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c74441abcfd37484c87e41e345e3e35b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LevelAudio
 --- !u!1 &2099031658634422635
 GameObject:
   m_ObjectHideFlags: 0

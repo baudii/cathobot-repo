@@ -14,7 +14,7 @@ public class HoleObstacle : MonoBehaviour
 
         if (collision.TryGetComponent(out Health health))
         {
-            if (health.tag == TopDownMovement.PLAYERTAG)
+            if (health.tag == Player.PLAYERTAG)
                 UIBehaiv.LevelEnded = true;
 
             StartCoroutine(Fall(health));

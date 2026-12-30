@@ -19,7 +19,7 @@ public class UIBehaiv : MonoBehaviour
     {
         LevelEnded = false;
         gameOverGO.SetActive(false);
-        var player = GameObject.FindWithTag(TopDownMovement.PLAYERTAG);
+        var player = GameObject.FindWithTag(Player.PLAYERTAG);
 
         playerHealth = player.GetComponent<Health>();
         playerHealth._OnDie.AddListener(EnableGameOverUI);

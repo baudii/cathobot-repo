@@ -22,15 +22,8 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    void Start()
+    public void SetSafeZonePitch(bool inSafeZone)
     {
-        src.pitch = pitchInSafeZone;
-
-        SafeZone.OnSafeZoneExit.AddListener(NormalizePitch);
-    }
-
-    void NormalizePitch()
-    {
-        src.pitch = normalPitch;
+        src.pitch = inSafeZone ? pitchInSafeZone : normalPitch;
     }
 }

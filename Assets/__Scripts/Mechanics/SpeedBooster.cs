@@ -9,10 +9,10 @@ public class SpeedBooster : MonoBehaviour
         if (collision.attachedRigidbody == null)
             return;
 
-        if (Vector2.Dot(collision.attachedRigidbody.velocity, transform.right) <= 0)
+        if (Vector2.Dot(collision.attachedRigidbody.linearVelocity, transform.right) <= 0)
             return;
 
-        if (collision.TryGetComponent(out TopDownMovement movement))
+        if (collision.TryGetComponent(out Player movement))
         {
             movement.SpeedBoost(modifier, time);
             GetComponent<AudioSource>()?.Play();

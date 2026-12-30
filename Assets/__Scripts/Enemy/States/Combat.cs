@@ -4,7 +4,7 @@ public class Combat : State
 {
     EnemyAI AI;
 
-    TopDownMovement movement;
+    Player movement;
 
     public Combat(StateMachine fsm)
     {
@@ -14,7 +14,7 @@ public class Combat : State
     public override void OnEnter()
     {
         AI.combatSystem.OnCombatStateEnter();
-        movement = AI.target.GetComponent<TopDownMovement>();
+        movement = AI.target.GetComponent<Player>();
     }
 
     public override void OnUpdate()

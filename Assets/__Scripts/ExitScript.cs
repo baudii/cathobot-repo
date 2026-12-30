@@ -23,7 +23,7 @@ public class ExitScript : MonoBehaviour
     {
         var egs = GameObject.FindWithTag("UI");
         uiBehaiv = egs.GetComponent<UIBehaiv>();
-        aiManager = FindObjectOfType<AIManager>();
+        aiManager = AIManager.FindInScene(gameObject.scene);
     }
 
     void Update()
@@ -31,7 +31,7 @@ public class ExitScript : MonoBehaviour
         if (enemiesDead)
             return;
 
-        if (aiManager == null || aiManager.transform.childCount == 0)
+        if (aiManager == null || aiManager.EnemyCount == 0)
         {
             enemiesDead = true;
             OpenExit();
@@ -44,7 +44,7 @@ public class ExitScript : MonoBehaviour
     
     void DisplayCurrentEnemies()
     {
-        textObject.text = "ENEMIES: \n" + aiManager.transform.childCount;
+        textObject.text = "ENEMIES: \n" + aiManager.EnemyCount;
     }
 
     void OpenExit()
@@ -60,7 +60,7 @@ public class ExitScript : MonoBehaviour
         if (finished)
             return;
 
-        if (!collision.TryGetComponent(out TopDownMovement _))
+        if (!collision.TryGetComponent(out Player _))
             return;
 
         finished = true;

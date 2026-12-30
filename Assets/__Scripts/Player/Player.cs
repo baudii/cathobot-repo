@@ -1,8 +1,9 @@
 using UnityEngine;
 using System.Collections.Generic;
-public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
+public class Player : MonoBehaviour, IStunnable, IIceBehaivior, ILevelStartHandler
 {
-    public const string PLAYERTAG = "Player";
+	private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+	public const string PLAYERTAG = "Player";
 
     [SerializeField] Animator animator;
     [SerializeField] float movementSpeed;
@@ -11,21 +12,14 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
     [SerializeField] AudioSource src;
 
     [Header("Dash")]
+    [SerializeField] AudioClip dashSound;
     [SerializeField] float dashSpeed;
     [SerializeField] float dashTime;
     [SerializeField] float dashCooldown;
-    [Header("Speed Buff After Timed Dash")]
-    [SerializeField] float superDashTiming;
-    [SerializeField] float superDashDuration;
-    [SerializeField] float superDashMultiplier;
-    [SerializeField] AudioClip superDashSound;
-    [SerializeField] LayerMask bounceLayers;
     [SerializeField] float slowDownRate;
     
     bool canDash;
-    bool gameStarted;
     bool isDashing;
-    bool superDash;
 
     float Modifier = 1;
     float superDashModifier = 1;
@@ -34,26 +28,15 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
 
     bool stunned;
     bool onIce;
-    bool speedBoosted;
-
-    List<float> allBuffs;
-    int currentBuffIndex;
 
     float currentSpeed;
     bool slowDown;
 
-    public Vector2 MovementVector => rb.velocity;
+    public Vector2 MovementVector => rb.linearVelocity;
 
 
     void Start()
     {
-        SafeZone.OnSafeZoneExit.AddListener(()=> {
-            gameStarted = true;
-            canDash = true;
-        });
-        allBuffs = new List<float>();
-        allBuffs.Add(1);
-
         currentSpeed = movementSpeed;
     }
 
@@ -63,7 +46,7 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
         {
             movementInput *= 0;
             src.Stop();
-            animator.SetBool("IsMoving", false);
+            animator.SetBool(IsMovingHash, false);
             return;
         }
 
@@ -71,7 +54,7 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
         movementInput.y = Input.GetAxisRaw("Vertical");
         movementInput = movementInput.normalized;
 
-        animator.SetBool("IsMoving", movementInput.magnitude != 0);
+        animator.SetBool(IsMovingHash, movementInput.magnitude != 0);
 
         var mouseDir = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         var dir = (Vector2)mouseDir - (Vector2)transform.position;
@@ -88,18 +71,18 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
 
         if (stunned || onIce)
         {
-            if (rb.velocity.magnitude >= movementSpeed * Modifier)
+            if (rb.linearVelocity.magnitude >= movementSpeed * Modifier)
                 return;
 
             //rb.AddForce(movementInput * movementSpeed * Modifier * 0.5f, ForceMode2D.Impulse);
             rb.AddForce(movementInput * Modifier, ForceMode2D.Impulse);
             return;
         }
-        rb.velocity = movementInput * currentSpeed * Modifier * superDashModifier;
+        rb.linearVelocity = movementInput * currentSpeed * Modifier * superDashModifier;
 
         if (currentSpeed > movementSpeed) 
         {
-            currentSpeed = Mathf.Clamp(rb.velocity.magnitude, movementSpeed, currentSpeed);
+            currentSpeed = Mathf.Clamp(rb.linearVelocity.magnitude, movementSpeed, currentSpeed);
         }
 
         if (slowDown)
@@ -132,6 +115,11 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
         Invoke(nameof(SlowDown), 1f);
     }
 
+    public void OnLevelStarted()
+    {
+        canDash = true;
+    }
+
     void SlowDown() => slowDown = true;
 
     public void SetNormalModifier()
@@ -142,9 +130,7 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
     void ResetMovementModifiers()
     {
         CancelInvoke();
-        src.Stop();
         isDashing = false;
-        superDash = false;
         stunned = false;
         superDashModifier = 1;
     }
@@ -152,35 +138,28 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
     #region Dash
 
     void Dash()
-    {
-        if (superDash)
-        {
-            superDashModifier = superDashMultiplier;
-            Invoke(nameof(ResetSuperDash), superDashDuration);
-            src.PlayOneShot(superDashSound);
-        }
+	{
+		var dashDir = movementInput;
         canDash = false;
         isDashing = true;
 
         Physics2D.IgnoreLayerCollision(gameObject.layer, 6, true);
         
-        var dashDir = movementInput;
-        
         if (movementInput.magnitude < 0.001f)
             dashDir = transform.up;
-        
-        rb.velocity = dashDir * dashSpeed * superDashModifier;
 
-        Invoke(nameof(StopDash), dashTime);
+        src.PlayOneShot(dashSound);
+
+		rb.linearVelocity = dashDir * dashSpeed;
+
+        this.Co_DelayedExecute(StopDash, dashTime);
     }
 
     void StopDash()
     {
         Physics2D.IgnoreLayerCollision(gameObject.layer, 6, false);
         isDashing = false;
-        src.Play();
-        Invoke(nameof(EnableDash), dashCooldown);
-        Invoke(nameof(EnableSuperDash), dashCooldown);
+		this.Co_DelayedExecute(EnableDash, dashCooldown);
     }
 
     void EnableDash()
@@ -188,25 +167,9 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
         if (UIBehaiv.LevelEnded)
             return;
 
-        src.Stop();
         canDash = true;
     }
 
-    void EnableSuperDash()
-    {
-        superDash = true;
-        Invoke(nameof(DisableSuperDash), superDashTiming);
-    }
-
-    void DisableSuperDash()
-    {
-        superDash = false;
-    }
-
-    void ResetSuperDash()
-    {
-        superDashModifier = 1;
-    }
     #endregion
 
     #region Stun
@@ -229,15 +192,15 @@ public class TopDownMovement : MonoBehaviour, IStunnable, IIceBehaivior
     public void OnIceEnter()
     {
         onIce = true;
-        initialDrag = rb.drag;
-        rb.velocity *= 0.5f;
-        rb.drag *= 0.2f;
+        initialDrag = rb.linearDamping;
+        rb.linearVelocity *= 0.5f;
+        rb.linearDamping *= 0.2f;
     }
 
     public void OnIceExit()
     {
         onIce = false;
-        rb.drag = initialDrag;
+        rb.linearDamping = initialDrag;
     }
     #endregion
 }

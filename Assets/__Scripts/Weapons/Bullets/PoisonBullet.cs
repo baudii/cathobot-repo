@@ -8,7 +8,7 @@ public class PoisonBullet : Bullet
 
     void Update()
     {
-        if (rb.velocity.magnitude < 1.5f)
+        if (rb.linearVelocity.magnitude < 1.5f)
         {
             SpillPoison();
         }

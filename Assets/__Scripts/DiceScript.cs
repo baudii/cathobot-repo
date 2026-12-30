@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-public class DiceScript : MonoBehaviour
+public class DiceScript : MonoBehaviour, ILevelStartHandler
 {
     [SerializeField] PowerUp powerUp;
     [SerializeField] AudioSource src;
@@ -18,8 +18,6 @@ public class DiceScript : MonoBehaviour
 
     bool diceStarted;
 
-    SafeZone safeZone;
-
     public UnityAction OnStartRolling;
     public UnityAction OnHitZoneEnter;
     public UnityAction<BuffInfo> OnFinishRolling;
@@ -32,8 +30,6 @@ public class DiceScript : MonoBehaviour
     private void Start()
     {
         currentCD = diceCD;
-
-        SafeZone.OnSafeZoneExit.AddListener(StartRolling);
     }
 
     void Update()
@@ -53,6 +49,8 @@ public class DiceScript : MonoBehaviour
     {
         canIgnoreTimescale = true;
     }
+
+    public void OnLevelStarted() => StartRolling();
 
     public void StartRolling()
     {

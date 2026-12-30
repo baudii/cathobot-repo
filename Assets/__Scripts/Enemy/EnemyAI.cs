@@ -46,7 +46,16 @@ public class EnemyAI : StateMachine, IStunnable
     {
         normalSpeed = aiPath.maxSpeed;
 
-        aiManager = transform.parent.GetComponent<AIManager>();
+        // Enemies spawned after AIManager.Awake still need their manager.
+        if (aiManager == null && transform.parent != null)
+            aiManager = AIManager.FindInScene(gameObject.scene, transform.parent);
+
+        if (aiManager == null)
+        {
+            Debug.LogError("Enemy must be a direct child of an AIManager's Enemies Root.", this);
+            enabled = false;
+            return;
+        }
 
         if (isStatic)
             rb.constraints = RigidbodyConstraints2D.FreezeAll;
@@ -110,7 +119,7 @@ public class EnemyAI : StateMachine, IStunnable
 
     public void ResetRigidbody()
     {
-        rb.velocity *= 0;
+        rb.linearVelocity *= 0;
         rb.angularVelocity *= 0;
     }
 

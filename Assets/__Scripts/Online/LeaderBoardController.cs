@@ -39,7 +39,7 @@ public class LeaderBoardController : MonoBehaviour
                 {
                     if (!response.success)
                     {
-                        Debug.LogError(response.Error);
+                        Debug.LogError(response.errorData.message);
                     }
 
                     playerName = response.name;
@@ -47,7 +47,7 @@ public class LeaderBoardController : MonoBehaviour
             }
             else
             {
-                Debug.LogError("Could not connect to the leaderboard. " + response.Error);
+                Debug.LogError("Could not connect to the leaderboard. " + response.errorData.message);
             }
         });
     }
@@ -69,7 +69,7 @@ public class LeaderBoardController : MonoBehaviour
             }
             else
             {
-                Debug.Log("Failed to submit score. " + response.Error);
+                Debug.Log("Failed to submit score. " + response.errorData.message);
             }
         });
     }

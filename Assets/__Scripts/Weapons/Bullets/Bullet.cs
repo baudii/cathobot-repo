@@ -29,7 +29,7 @@ public class Bullet : MonoBehaviour
         this.speed = speed;
         this.holder = holder; 
         
-        rb.velocity = transform.right * speed;
+        rb.linearVelocity = transform.right * speed;
         Invoke(nameof(DestroySelf), destroyselfAfter);
     }
 
@@ -53,7 +53,7 @@ public class Bullet : MonoBehaviour
             return;
 
         collided = true;
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         rb.isKinematic = true;
         //transform.SetParent(collision.transform);
 

@@ -1,34 +1,30 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Cinemachine;
 
-public class MouseCameraFollow : MonoBehaviour
+
+public class MouseCameraFollow : MonoBehaviour, ILevelStartHandler
 {
     [SerializeField] float threshHoldX;
     [SerializeField] float threshHoldY;
-    [SerializeField] float actualPositionModifier;
+    [SerializeField] float yScale, xScale;
     [SerializeField] Transform player;
-    [SerializeField] CinemachineVirtualCamera cmVcam;
+    [SerializeField] Unity.Cinemachine.CinemachineVirtualCamera cmVcam;
     Camera cam;
 
     Vector2 mousePosWorld;
     Vector2 mousePosScreen;
-    Vector2 targetPos;
 
     void Start()
     {
         cmVcam.Follow = player;
 
         cam = Camera.main;
-
-        SafeZone.OnSafeZoneExit.AddListener(StartCameraFollow);
     }
 
-    void StartCameraFollow()
+    public void OnLevelStarted()
     {
         cmVcam.Follow = transform;
-        SafeZone.OnSafeZoneExit.RemoveListener(StartCameraFollow);
     }
 
     void Update()
@@ -40,11 +36,12 @@ public class MouseCameraFollow : MonoBehaviour
 
         mousePosWorld = cam.ScreenToWorldPoint(mousePosScreen);
 
-        targetPos = mousePosWorld - (Vector2)player.position;
+        var fromPlayerToCursor = mousePosWorld - (Vector2)player.position;
 
-        targetPos *= actualPositionModifier;
+        fromPlayerToCursor.x *= xScale;
+        fromPlayerToCursor.y *= yScale;
 
-        transform.position = (Vector2)player.position + targetPos;
+        transform.position = (Vector2)player.position + fromPlayerToCursor;
     }
 
     void OnDrawGizmos()

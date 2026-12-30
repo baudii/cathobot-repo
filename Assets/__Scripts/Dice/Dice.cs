@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Dice : MonoBehaviour
+public class Dice : MonoBehaviour, ILevelStartHandler
 {
     [SerializeField] int totalBuffCount;
     [SerializeField] float cooldown;
@@ -16,17 +16,6 @@ public class Dice : MonoBehaviour
 
     public bool canRoll = true;
 
-    void Start()
-    {
-        /*var diceUiGo = GameObject.FindWithTag(RollingDiceUI.TAG);
-        if (diceUiGo == null)
-            return;
-*//*
-        diceUI = diceUiGo.GetComponent<RollingDiceUI>();
-*/
-        SafeZone.OnSafeZoneExit.AddListener(StartRolling);
-    }
-
     void Update()
     {
         if (Input.GetMouseButtonDown(1) && isRolling && canRoll)
@@ -36,9 +25,17 @@ public class Dice : MonoBehaviour
         }
     }
 
-    void StartRolling()
+    public void OnLevelStarted()
     {
-        Roll();
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+        {
+            diceUI = root.GetComponentInChildren<RollingDiceUI>();
+            if (diceUI == null)
+                continue;
+
+            Roll();
+            return;
+        }
     }
 
     void Roll() => StartCoroutine(Co_StartRolling());

@@ -64,17 +64,17 @@ public class AI_DashAbilitySpecial : AI_SpecialAbility
     void Dash()
     {
         Destroy(lineRend.gameObject);
-        initialDrag = AI.rb.drag;
-        AI.rb.drag = 0;
-        AI.rb.velocity = transform.up * dashSpeed;
+        initialDrag = AI.rb.linearDamping;
+        AI.rb.linearDamping = 0;
+        AI.rb.linearVelocity = transform.up * dashSpeed;
         this.Co_DelayedExecute(StopDash, dashTime);
     }
 
     void StopDash()
     {
         AI.EnableMovement();
-        AI.rb.velocity *= 0;
-        AI.rb.drag = initialDrag;
+        AI.rb.linearVelocity *= 0;
+        AI.rb.linearDamping = initialDrag;
         timer.ResetTimer();
         isDashing = false;
         hasDashed = true;

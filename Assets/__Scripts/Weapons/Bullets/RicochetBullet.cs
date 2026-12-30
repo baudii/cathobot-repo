@@ -23,9 +23,9 @@ public class RicochetBullet : Bullet
         if (hit.collider == null)
             return;
 
-        var newVelocityDir = Vector2.Reflect(rb.velocity, hit.normal);
+        var newVelocityDir = Vector2.Reflect(rb.linearVelocity, hit.normal);
         transform.right = newVelocityDir.normalized;
-        rb.velocity = newVelocityDir;
+        rb.linearVelocity = newVelocityDir;
         currentRicochetCount++;
     }
 }

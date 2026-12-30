@@ -4,7 +4,7 @@ public class SpecialAttack : State
 {
     EnemyAI AI;
 
-    TopDownMovement movement;
+    Player movement;
 
     AI_SpecialAbility ability;
 

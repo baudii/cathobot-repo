@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class Ghost : MonoBehaviour
+public class Ghost : MonoBehaviour, ILevelStartHandler
 {
     [SerializeField, Range(1, 10), Tooltip("Frames")] int recordFrequency = 1;
     [SerializeField] Health health;
@@ -38,19 +38,16 @@ public class Ghost : MonoBehaviour
         sr.enabled = false;
 
         var loadedData = PlayerPrefs.GetString(Prefs_Key, null);
-        loaded = Serializer.TryDeserializeString(loadedData, out ghostDataHighScore); //Serializer.TryLoad(out ghostDataHighScore, FileName, ReplaysPath);
-
-        SafeZone.OnSafeZoneExit.AddListener(StartGhost);
+        loaded = Serializer.TryDeserializeString(loadedData, out ghostDataHighScore) && ghostDataHighScore.Count > 0; //Serializer.TryLoad(out ghostDataHighScore, FileName, ReplaysPath);
     }
 
-    void StartGhost()
+    public void OnLevelStarted()
     {
         if (loaded)
         {
             sr.enabled = true;
-            transform.position = ghostDataHighScore[0].position;
-            transform.rotation = ghostDataHighScore[0].rotation;
-            currentGFDindex = 1;
+            transform.SetPositionAndRotation(ghostDataHighScore[0].position, ghostDataHighScore[0].rotation);
+			currentGFDindex = 1;
         }
 
         recording = true;
